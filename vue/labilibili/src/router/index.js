@@ -62,6 +62,13 @@ const router = createRouter({
                 },
                 component: () => import('@/pages/history/History.vue')
             }, {
+                path: '/bangumi',
+                meta: {
+                    requireAuth: false,
+                    title: "番剧"
+                },
+                component: () => import('@/pages/bangumi/BangumiPage.vue')
+            }, {
                 path: '/live',
                 meta: {
                     requireAuth: false,
@@ -190,14 +197,21 @@ router.beforeEach((to, from, next) => {
     const userInfo = useUserInfo() // 使用登录信息
     const userId = userInfo.getId() // 登录用户的id
 
-    // if (to.meta.loading) 
-    //     showLoading()
+    document.title = `${to.meta.title}`
 
-    // 检查路由是否存在
-    if (to.path === '/') { // 保留默认重定向
+    // 保留默认重定向
+    if (to.path === '/') {
         next()
         return
     }
+
+    // 登录、403、404 页面直接通过
+    if (to.path === "/login" || to.path === "/403" || to.path === "/404") {
+        next()
+        return
+    }
+
+    // 检查路由是否存在
     const routesPaths = router.getRoutes().map(route => {
         if (route.path === '/')
             return null
@@ -206,24 +220,18 @@ router.beforeEach((to, from, next) => {
             return route.path.replace(/:\w+/g, '').replace(/\d+/g, '')
         else
             return route.path
-    }).filter(Boolean) // .filter(Boolean)过滤移除数组中所有假值（false, null, undefined, 0, NaN, ''）
+    }).filter(Boolean)
 
     // 处理 to.path，移除查询字符串和哈希，以及数字
-    let basePath = to.path // .split('?')[0].split('#')[0].replace(/\d+/g, '')
+    let basePath = to.path
     // 判断 basePath 是否在 routesPaths 中有对应的路径
     const pathExists = routesPaths.some(path => basePath.startsWith(path))
     if (basePath !== '/' && !pathExists) { // 没有匹配到任何路由
         next('/404')
-    } else {
-        next()
-    }
-
-    document.title = `${to.meta.title}`
-
-    if (to.path === "/login" || to.path === "/403" || to.path === "/404") {
-        next()
         return
     }
+
+    // 检查权限
     if (to.meta.requireAuth) {
         // 根据是否是新打开窗口来判断
         if (userId > 0) {
@@ -232,11 +240,10 @@ router.beforeEach((to, from, next) => {
             ElMessage.error(`请登录后再继续操作:${userId}`)
             router.push('/login')
             if (window.opener != null && !window.opener.closed) { // 通过window.open跳转
-                router.push('/403') // XXX 新打开页面用next转换无效
+                router.push('/403')
             } else {
                 next(false)
             }
-            return
         }
     } else {
         next()

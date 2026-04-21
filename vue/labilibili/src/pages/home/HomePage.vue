@@ -101,7 +101,7 @@ console.log('user', user);
 const userAvatar = ref(require("@/assets/img/user/black_user.jpeg"))
 const router = useRouter()
 const isLogin = userId > 0 ? true : false
-const titleFunc = ["首页"] // "论坛", "直播", "商城"
+const titleFunc = ["首页", "番剧", "直播", "会员购"]
 /**
  * 点击回到顶端
  */
@@ -112,7 +112,7 @@ const scollToTop = () => {
   })
 }
 /**
- * 论坛等跳转
+ * 导航跳转
  */
 const handleNewPage = (index) => {
   let targetPath = ''
@@ -122,7 +122,7 @@ const handleNewPage = (index) => {
       break
     }
     case 1: {
-      targetPath = '/forum'
+      targetPath = '/bangumi'
       break
     }
     case 2: {
