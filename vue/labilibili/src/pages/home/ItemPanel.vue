@@ -45,17 +45,17 @@
   <div v-else-if="panelType === 'message'" class="message-panel">
     <div style="margin-bottom: 10px;">
       <el-button type="text" size="large" link @click="pushMessage(1)">回复我的</el-button>
-      <span v-if="props.dataTmp.commentCount > 0" class="bg_yuan">{{ props.dataTmp.commentCount }}</span>
+      <span v-if="props.dataTmp?.commentCount > 0" class="bg_yuan">{{ props.dataTmp?.commentCount }}</span>
     </div>
 
     <div style="margin-bottom: 10px;">
       <el-button type="text" size="large" link @click="pushMessage(2)">点赞我的</el-button>
-      <span v-if="props.dataTmp.likeCount > 0" class="bg_yuan">{{ props.dataTmp.likeCount }}</span>
+      <span v-if="props.dataTmp?.likeCount > 0" class="bg_yuan">{{ props.dataTmp?.likeCount }}</span>
     </div>
 
     <div>
       <el-button type="text" size="large" link @click="pushMessage(0)">我的消息</el-button>
-      <span v-if="props.dataTmp.chatCount > 0" class="bg_yuan">{{ props.dataTmp.chatCount }}</span>
+      <span v-if="props.dataTmp?.chatCount > 0" class="bg_yuan">{{ props.dataTmp?.chatCount }}</span>
     </div>
 
 

@@ -3,15 +3,15 @@
   <span v-for="(item, index) in sections" :key="index" style="position: relative;">
     <div @mouseleave="item.expanded = false">
       <!--消息通知数-->
-      <div v-if="item.type === 'trend' && messageConter.data.dynamicVideoCount > 0">
+      <div v-if="item.type === 'trend' && messageConter.data?.dynamicVideoCount > 0">
         <div class="notice-bubble-whole notice-dynamic-bubble">
-          <p v-if="messageConter.data.dynamicVideoCount < 99">{{ messageConter.data.dynamicVideoCount }}</p>
+          <p v-if="messageConter.data?.dynamicVideoCount < 99">{{ messageConter.data?.dynamicVideoCount }}</p>
           <p v-else>99+</p>
         </div>
       </div>
-      <div v-if="item.type === 'message' && messageConter.data.totalCount > 0">
+      <div v-if="item.type === 'message' && messageConter.data?.totalCount > 0">
         <div class="notice-bubble-whole notice-dynamic-bubble">
-          <p v-if="messageConter.data.totalCount < 99">{{ messageConter.data.totalCount }}</p>
+          <p v-if="messageConter.data?.totalCount < 99">{{ messageConter.data?.totalCount }}</p>
           <p v-else>99+</p>
         </div>
       </div>
@@ -91,18 +91,31 @@ const sections = reactive([
 /**
  * 获得动态通知数
  */
+const defaultData = {
+  chatCount: 0,
+  commentCount: 0,
+  dynamicVideoCount: 0,
+  likeCount: 0,
+  totalCount: 0,
+}
+
 const dataTmp = ref({
 
 })
 const changeDYState = () => {
-  messageConter.data.dynamicNoticeNum = 0
+  if (messageConter.data) {
+    messageConter.data.dynamicNoticeNum = 0
+  }
 }
 const totalCount = ref(0)
 // 获得数据
 const getDNoticeNum = async () => {
   const data_tmp = await fetchNoticeNum(userId)
   console.log('data_tmp', data_tmp);
-  messageConter.data = data_tmp
+  messageConter.data = {
+    ...defaultData,
+    ...(data_tmp || {})
+  }
 
 }
 onMounted(() => {
