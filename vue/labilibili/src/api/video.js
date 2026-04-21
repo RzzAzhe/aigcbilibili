@@ -24,6 +24,10 @@ const basic_video_up = basic_video + '/'
 export const getVideoBig = async (startLoc) => {
     try {
         const response = await request.get(basic_video_get + 'getFirstPageVideo/' + startLoc)
+        
+        if (!response) {
+            return null
+        }
 
         return response.map((videoInMain) => ({
             id: videoInMain.videoId, // int
@@ -38,8 +42,8 @@ export const getVideoBig = async (startLoc) => {
             url: videoInMain.url, // string - 视频存储在minio中的访问路径
         }))
     } catch (e) {
-        ElMessage.error(`首页视频读取失败${e}`)
-        console.error(`首页视频读取失败${e}`)
+        console.log(`首页视频读取失败，使用本地数据`)
+        return null
     }
 }
 
@@ -54,57 +58,62 @@ export const getVideoBig = async (startLoc) => {
  * @return
  */
 export const getVideoSmall = async (location, userId, folderId) => {
-    let getURL = basic_video_get
-    if (location === 'trend') {
-        getURL = `/getNotice/getDynamicVideo/${userId}`
-        const response = await request.get(getURL, { userId: userId })
-        // 如果数据为空
-        if (response.length === 0) {
-            return []
+    try {
+        let getURL = basic_video_get
+        if (location === 'trend') {
+            getURL = `/getNotice/getDynamicVideo/${userId}`
+            const response = await request.get(getURL, { userId: userId })
+            
+            if (!response || response.length === 0) {
+                return []
+            }
+            return response.map((item) => ({
+                id: item.id, // int
+                upName: item.authorName, // string
+                upId: item.authorId,
+                videoId: item.videoId,
+                avatar: item.authorCover, // string
+                title: item.videoName, // string
+                imgUrl: item.videoCover, // string
+                isRead: item.status, // 是否已读
+                createTime: item.createTime,
+                status: item.status
+            }))
+        } else if (location === 'collect') {
+            getURL = '/collect/getCollectVideo/' + userId
+            const response = await request.get(getURL, { userId: userId, folderId: folderId })
+            
+            if (!response || response.length === 0) {
+                return []
+            }
+            return response.map((item) => ({
+                id: item.videoId,
+                title: item.title,
+                imgUrl: item.videoCoverUrl,
+                upName: item.authorName,
+                createTime: item.createTime
+            }))
+        } else {
+            getURL += 'getHistoryVideo/' + userId
+            const response = await request.get(getURL, { userId: userId })
+            
+            if (!response || response.length === 0) {
+                return []
+            }
+            return response.map((item) => ({
+                videoId: item.videoId,
+                title: item.videoName,
+                imgUrl: item.videoCover,
+                avatar: item.authorCover,
+                upId: item.authorId,
+                upName: item.authorName,
+                recordTime: item.createTime,
+                status: item.status
+            }))
         }
-        return response.map((item) => ({
-            id: item.id, // int
-            upName: item.authorName, // string
-            upId: item.authorId,
-            videoId: item.videoId,
-            avatar: item.authorCover, // string
-            title: item.videoName, // string
-            imgUrl: item.videoCover, // string
-            isRead: item.status, // 是否已读
-            createTime: item.createTime,
-            status: item.status
-        }))
-    } else if (location === 'collect') {
-        getURL = '/collect/getCollectVideo/' + userId
-        const response = await request.get(getURL, { userId: userId, folderId: folderId })
-        // 如果数据为空
-        if (response.length === 0) {
-            return []
-        }
-        return response.map((item) => ({
-            id: item.videoId,
-            title: item.title,
-            imgUrl: item.videoCoverUrl,
-            upName: item.authorName,
-            createTime: item.createTime
-        }))
-    } else {
-        getURL += 'getHistoryVideo/' + userId
-        const response = await request.get(getURL, { userId: userId })
-        // 如果数据为空
-        if (response.length === 0) {
-            return []
-        }
-        return response.map((item) => ({
-            videoId: item.videoId,
-            title: item.videoName,
-            imgUrl: item.videoCover,
-            avatar: item.authorCover,
-            upId: item.authorId,
-            upName: item.authorName,
-            recordTime: item.createTime,
-            status: item.status
-        }))
+    } catch (e) {
+        console.log(`获取视频列表失败，使用空数据`)
+        return []
     }
 }
 
@@ -119,6 +128,11 @@ export const getVideoDetail = async (videoId, userId, collectGroupId) => {
             userId: userId, // 1
             collectGroupId: collectGroupId // 收藏夹列表："1,2,3"
         })
+        
+        if (!response) {
+            return null
+        }
+        
         // 如果数据为空，则前端使用测试数据
         if (response.length === 0) {
             return []
@@ -139,8 +153,8 @@ export const getVideoDetail = async (videoId, userId, collectGroupId) => {
             isCollected: response.isCollected // boolean
         }
     } catch (e) {
-        ElMessage.error("视频详情页获取失败")
-        console.error("视频详情页获取失败", e)
+        console.log("视频详情页获取失败，使用本地数据")
+        return null
     }
 }
 
@@ -151,6 +165,11 @@ export const getRecommendVideos = async (videoId) => {
     try {
         const getUrl = basic_video_get + 'getCommendVideo/' + videoId
         const response = await request.get(getUrl, { videoId: videoId })
+        
+        if (!response) {
+            return []
+        }
+        
         return response.map((item) => ({
             id: item.video_id, // int
             videoName: item.video_name, // string
@@ -164,7 +183,8 @@ export const getRecommendVideos = async (videoId) => {
             url: item.url, // String
         }))
     } catch (e) {
-        console.error("获取推荐视频失败", e.message)
+        console.log("获取推荐视频失败，使用空数据")
+        return []
     }
 }
 
@@ -180,8 +200,8 @@ export const addVideoHistory = async (videoId, userId) => {
         })
         return response
     } catch (e) {
-        ElMessage.error("添加历史视频失败")
-        console.error("添加历史视频失败：", e)
+        console.log("添加历史视频失败")
+        return null
     }
 }
 
@@ -197,8 +217,8 @@ export const deleteVideoHistory = async (videoId, userId) => {
         })
         return response
     } catch (e) {
-        ElMessage.error("删除历史视频失败")
-        console.error("删除历史视频失败：", e)
+        console.log("删除历史视频失败")
+        return null
     }
 }
 
@@ -217,6 +237,11 @@ export const fetchUpVideo = async (userId) => {
         const response = await request.get(getURL, {
             userId: userId
         })
+        
+        if (!response) {
+            return []
+        }
+        
         return response.map((video) => ({
             id: video.videoId,
             imgUrl: video.cover,
@@ -227,8 +252,8 @@ export const fetchUpVideo = async (userId) => {
             createTime: video.createTime
         }))
     } catch (e) {
-        ElMessage.error("请求单个用户投稿结果失败：", e)
-        console.error("请求单个用户投稿结果失败：", e)
+        console.log("请求单个用户投稿结果失败，使用空数据")
+        return []
     }
 }
 
@@ -241,6 +266,11 @@ export const fetchRecentLikeVideo = async (userId) => {
         const response = await request.get(getURL, {
             userId: userId
         })
+        
+        if (!response) {
+            return []
+        }
+        
         return response.map((video) => ({
             id: video.videoId,
             imgUrl: video.cover,
@@ -251,8 +281,8 @@ export const fetchRecentLikeVideo = async (userId) => {
             createTime: video.createTime
         }))
     } catch (e) {
-        ElMessage.error("查看最近点赞视频失败：", e)
-        console.error("查看最近点赞视频失败：", e)
+        console.log("查看最近点赞视频失败，使用空数据")
+        return []
     }
 }
 
@@ -280,8 +310,8 @@ export const addUpVideo = async (file, intro, name, userId, cover) => {
         )
         return response
     } catch (e) {
-        ElMessage.error("上传视频失败")
-        console.error("上传视频失败：", e)
+        console.log("上传视频失败")
+        return null
     }
 }
 
@@ -300,8 +330,8 @@ export const getThreeVideoCovers = async (file) => {
         })
         return response
     } catch (e) {
-        ElMessage.error(`返回视频前三帧失败：${e}`)
-        console.error(`返回视频前三帧失败：${e}`)
+        console.log("返回视频前三帧失败")
+        return null
     }
 }
 

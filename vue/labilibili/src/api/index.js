@@ -46,7 +46,8 @@ request.interceptors.request.use(config => {
     console.log("断点111111", config)
     return config 
 },err => {
-    return Promise.reject('请求发出后的错误：', err)
+    console.log('请求发出后的错误：', err)
+    return Promise.resolve(null)
 })
 
 /**
@@ -75,8 +76,10 @@ request.interceptors.response.use(res => {
     }else{
         console.log('错误！状态码', res.status, "\n具体错误信息", res.data.msg)
     }
+    return null
 },err => {
-    return Promise.reject('接受响应后的错误：',err)
+    console.log('接受响应后的错误：', err)
+    return Promise.resolve(null)
 })
 
 export default request
