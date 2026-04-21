@@ -214,6 +214,21 @@
             </div>
         </div>
 
+        <!--固定底部信息栏-->
+        <div class="footer-section common-box">
+            <div class="footer-content">
+                <div class="footer-title">会员购 - AIGCBILIBILI</div>
+                <div class="footer-info">
+                    <p>官方正品 · 限时特惠 · 售后无忧</p>
+                    <p>客服热线：400-123-4567</p>
+                    <p>工作时间：9:00 - 21:00</p>
+                </div>
+                <div class="footer-copyright">
+                    <p>© 2024 AIGCBILIBILI 版权所有</p>
+                </div>
+            </div>
+        </div>
+
         <!--购物车悬浮按钮-->
         <div class="cart-float" @click="showCart = !showCart">
             <el-icon :size="24"><ShoppingCart /></el-icon>
@@ -1424,6 +1439,46 @@ onBeforeUnmount(() => {
             &:hover {
                 background: linear-gradient(135deg, #ff4757, #ff3742);
             }
+        }
+    }
+}
+
+/* 底部固定信息栏 */
+.footer-section {
+    margin-top: 2rem;
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    text-align: center;
+    
+    .footer-content {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .footer-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #18191c;
+        margin-bottom: 1rem;
+    }
+    
+    .footer-info {
+        margin-bottom: 1rem;
+        
+        p {
+            margin: 0.3rem 0;
+            font-size: 0.95rem;
+            color: #61666d;
+        }
+    }
+    
+    .footer-copyright {
+        padding-top: 1rem;
+        border-top: 1px solid #dee2e6;
+        
+        p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #999;
         }
     }
 }
