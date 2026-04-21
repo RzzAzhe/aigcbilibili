@@ -42,7 +42,9 @@
                 <div v-for="(cat, index) in categories" :key="index" class="category-item"
                     @click="clickCategory(cat)">
                     <div class="category-icon">
-                        <el-icon :size="28">{{ cat.icon }}</el-icon>
+                        <el-icon :size="28">
+                            <component :is="cat.icon" />
+                        </el-icon>
                     </div>
                     <div class="category-name">{{ cat.name }}</div>
                 </div>
@@ -843,40 +845,43 @@ onBeforeUnmount(() => {
 /* 分类导航 */
 .category-section {
     .category-grid {
-        display: grid;
-        grid-template-columns: repeat(8, 1fr);
-        gap: 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 0.5rem;
     }
     
     .category-item {
         display: flex;
-        flex-direction: column;
         align-items: center;
-        padding: 1rem;
+        padding: 0.5rem 1rem;
         cursor: pointer;
         transition: all 0.3s;
-        border-radius: 8px;
+        border-radius: 6px;
+        gap: 0.5rem;
+        min-width: 80px;
+        justify-content: center;
         
         &:hover {
             background: #f5f5f5;
-            transform: translateY(-3px);
         }
         
         .category-icon {
-            width: 50px;
-            height: 50px;
+            width: 32px;
+            height: 32px;
             background: #ffebf0;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             color: #ff6b6b;
-            margin-bottom: 0.5rem;
+            flex-shrink: 0;
         }
         
         .category-name {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             color: #333;
+            white-space: nowrap;
         }
     }
 }
@@ -1483,17 +1488,7 @@ onBeforeUnmount(() => {
     }
 }
 
-@media screen and (max-width: 1024px) {
-    .category-section .category-grid {
-        grid-template-columns: repeat(4, 1fr);
-    }
-}
-
 @media screen and (max-width: 768px) {
-    .category-section .category-grid {
-        grid-template-columns: repeat(4, 1fr);
-    }
-    
     .carousel-section .carousel-container {
         height: 200px;
     }
